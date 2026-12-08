@@ -35,3 +35,12 @@
 - **Concepts explained:** устранение stale closure в кастомном хуке через функциональный сеттер `setState(prev => ...)`, работа с `AbortSignal` в `fetch` и разделение хранения данных (`tempC`) и их представления (`metric`/`imperial`)
 - **TODO:** написать `src/api/weatherApi.ts`, разбить `SavedLocationsList` на список и карточку `SavedLocationItem` с `AbortController` в `useEffect`
 - **Skills used:** /log-decision
+
+## 2026-12-08 — Проектирование композиции UI и поднятие состояния в App
+
+- **Did:** Спроектировал декомпозицию интерфейса на компоненты (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `SavedLocationItem`) и определил `App` как единый источник состояния
+- **Options considered:** локальный `useReducer` внутри `SavedLocationsList` vs поднятие `locations` (через `useLocalStorage` + `savedLocationsReducer`) в `App` — критерии: обмен данными между карточкой поиска и списком сохранённых локаций, изоляция `useEffect` на уровне отдельной карточки, лимит строк Oxlint (`max-lines-per-function`)
+- **Decision & justification:** поднял состояние `locations` в `App`, чтобы `WeatherCard` мог добавлять найденный город в избранное, а `SavedLocationItem` запускал свой `useEffect` с `AbortController` только при собственном `status === 'loading'` без перезапуска соседних запросов
+- **Concepts explained:** поднятие состояния (lifting state up) в React, декомпозиция списков для изоляции эффектов и соблюдения порога сложности функций
+- **TODO:** реализовать `SearchBar`, `WeatherCard`, выделить `SavedLocationItem` и подключить их в `src/App.tsx`
+- **Skills used:** /log-decision
