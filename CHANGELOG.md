@@ -17,3 +17,12 @@
 - **Concepts explained:** моделирование экшенов как событий в чистом редьюсере и разделение синхронных переходов состояния с побочными эффектами в `useEffect`
 - **TODO:** реализовать кастомный хук `useLocalStorage` (Decision point 2) и связать его с `useReducer`
 - **Skills used:** /log-decision
+
+## 2026-12-08 — Выбор кастомного хука useLocalStorage для персистентности
+
+- **Did:** Определил архитектуру сохранения сохранённых локаций в `localStorage` и спроектировал обобщённый хук `useLocalStorage<T>`
+- **Options considered:** инлайн-чтение/запись `localStorage` внутри компонента vs переиспользуемый кастомный хук `useLocalStorage<T>` — критерии: переиспользуемость, инкапсуляция сериализации и обработки ошибок (`JSON.parse`, `QuotaExceededError`), изолированное тестирование, соответствие Feature 5
+- **Decision & justification:** вынести в отдельный кастомный хук `useLocalStorage<T>` с lazy-инициализацией и поддержкой функционального обновления, так как логика работы с браузерным хранилищем не относится к UI и должна тестироваться отдельно от компонентов
+- **Concepts explained:** lazy initialization в `useState`, обработка исключений `localStorage`, функциональные сеттеры `(prev: T) => T` для защиты от устаревших замыканий
+- **TODO:** реализовать `src/hooks/useLocalStorage.ts` и связать его с `savedLocationsReducer`
+- **Skills used:** /options, /log-decision
