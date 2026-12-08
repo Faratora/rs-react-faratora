@@ -44,3 +44,12 @@
 - **Concepts explained:** поднятие состояния (lifting state up) в React, декомпозиция списков для изоляции эффектов и соблюдения порога сложности функций
 - **TODO:** реализовать `SearchBar`, `WeatherCard`, выделить `SavedLocationItem` и подключить их в `src/App.tsx`
 - **Skills used:** /log-decision
+
+## 2026-12-08 — Реализация UI-компонентов и сборка главного экрана в App
+
+- **Did:** Реализовал `SearchBar`, `WeatherCard`, `SavedLocationItem`, обновил `SavedLocationsList` и собрал приложение в `src/App.tsx` через кастомные хуки `useSavedLocations` и `useWeatherSearch`
+- **Options considered:** единый `useEffect` на весь массив локаций vs изолированный `useEffect` с `AbortController` внутри `SavedLocationItem`, а также запуск `setSearch` внутри `useEffect` vs в обработчике события — критерии: отсутствие дублирующих запросов, соблюдение правила React 19 `set-state-in-effect` и лимита строк Oxlint (`max-lines-per-function`)
+- **Decision & justification:** перенёс `useEffect` с `AbortController` в `SavedLocationItem`, вынес логику поиска в `useWeatherSearch` со сменой статуса на `'loading'` в обработчике события `startSearch`, а состояние списка — в `useSavedLocations`
+- **Concepts explained:** очистка эффектов через `AbortController`, предотвращение каскадных рендеров (`set-state-in-effect`), семантический тег `<output>` вместо `role="status"`
+- **TODO:** реализовать `ErrorBoundary` (Feature 7) с тестовой кнопкой ошибки и написать unit-тесты (Feature 8)
+- **Skills used:** /log-decision
