@@ -26,3 +26,12 @@
 - **Concepts explained:** lazy initialization в `useState`, обработка исключений `localStorage`, функциональные сеттеры `(prev: T) => T` для защиты от устаревших замыканий
 - **TODO:** реализовать `src/hooks/useLocalStorage.ts` и связать его с `savedLocationsReducer`
 - **Skills used:** /options, /log-decision
+
+## 2026-12-08 — Реализация useLocalStorage и выделение API-слоя (Open-Meteo)
+
+- **Did:** Реализовал кастомный хук `useLocalStorage<T>` с функциональным обновлением и спроектировал отдельный модуль `src/api/weatherApi.ts` для геокодинга и получения погоды
+- **Options considered:** сетевые вызовы внутри компонентов через `useCallback` vs выделенный API-модуль с `AbortSignal` — критерии: переиспользование в поиске и карточках списка, отмена устаревших запросов, чистота компонентов и простота мокирования в тестах
+- **Decision & justification:** вынес `searchCity` и `fetchWeather` в `src/api/weatherApi.ts`, всегда запрашиваю температуру в Цельсиях (`tempC`), а в Фаренгейты конвертирую только при отображении под выбранный `units` локации
+- **Concepts explained:** устранение stale closure в кастомном хуке через функциональный сеттер `setState(prev => ...)`, работа с `AbortSignal` в `fetch` и разделение хранения данных (`tempC`) и их представления (`metric`/`imperial`)
+- **TODO:** написать `src/api/weatherApi.ts`, разбить `SavedLocationsList` на список и карточку `SavedLocationItem` с `AbortController` в `useEffect`
+- **Skills used:** /log-decision
