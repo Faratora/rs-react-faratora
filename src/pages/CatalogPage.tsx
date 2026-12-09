@@ -4,6 +4,11 @@ import { Pagination } from '../components/Pagination';
 import { useCharacters } from '../hooks/useCharacters';
 import type { Character } from '../types/character';
 
+function parsePage(raw: string | null): number {
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 1 ? Math.floor(num) : 1;
+}
+
 function CharacterGrid({
   characters,
   queryString,
@@ -58,8 +63,7 @@ function CatalogSearchForm({
 
 export function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const rawPage = Number(searchParams.get('page'));
-  const page = Number.isFinite(rawPage) && rawPage >= 1 ? Math.floor(rawPage) : 1;
+  const page = parsePage(searchParams.get('page'));
   const search = searchParams.get('search') ?? '';
 
   useEffect(() => {
