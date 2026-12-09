@@ -71,3 +71,12 @@
 - **Concepts explained:** отличие user-visible behavior от implementation details в React Testing Library, мокирование асинхронных запросов без обращения к реальной сети
 - **TODO:** написать unit-тесты для `savedLocationsReducer`, `useLocalStorage`, `ErrorBoundary` и компонентов (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `App`) с покрытием ≥80% statements
 - **Skills used:** /options, /log-decision
+
+## 2026-12-09 — Реализация unit- и интеграционных тестов (Feature 8)
+
+- **Did:** Написал тесты для `savedLocationsReducer`, `useLocalStorage`, `weatherApi` и пользовательских сценариев в `App` (поиск в metric/imperial, сохранение, refetch, обработка ошибок и перехват в `ErrorBoundary`)
+- **Options considered:** реальные сетевые запросы vs мокирование `globalThis.fetch` через `vi.spyOn` — критерии: детерминированность тестов, проверка ветвей ошибок и пустых ответов, выполнение требования Feature 8 (отсутствие сети в тестах)
+- **Decision & justification:** замокировал `globalThis.fetch` на уровне ответов Open-Meteo, что позволило проверить весь цикл `idle → loading → success/error` и превысить порог покрытия ≥80% statements / ≥50% branches, functions, lines
+- **Concepts explained:** мокирование глобального `fetch` в Vitest (`mockResolvedValueOnce`), тестирование кастомных хуков через `renderHook` и `act`, асинхронные запросы `findByText` / `findByRole` в React Testing Library
+- **TODO:** проверить итоговую сборку (`pnpm build`), задеплоить приложение и открыть Pull Request в ветку `functional-components`
+- **Skills used:** /log-decision
