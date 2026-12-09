@@ -8,7 +8,7 @@ import { ProductsPage } from './pages/ProductsPage';
 function ShopLayout() {
   return (
     <div className="app-shell">
-      <h1>Mini-shop — start here</h1>
+      <h1>Mini-shop</h1>
       <Header />
       <main className="shop-layout">
         <div className="shop-content">

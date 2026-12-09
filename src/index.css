@@ -33,12 +33,18 @@ body {
 }
 
 .shop-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.shop-header__inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem 2rem;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  gap: 1rem;
 }
 
 .shop-logo {
