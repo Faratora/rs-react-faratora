@@ -1,1 +1,19 @@
 # Decision log — Character Catalog (Task 2)
+
+# Decision log — Character Catalog (Task 2)
+
+## 2026-12-09 — Choosing Routing Library, Mode, URL Schema, and E2E Structure
+
+- **Did:** Defined the core architectural decisions for Task 2 (Routing SPA): router library, React Router mode, URL schema for pagination/details, and Playwright E2E test structure
+- **Options considered:**
+  - Router: React Router vs TanStack Router — criteria: setup simplicity, learning curve, unit-test ergonomics (`MemoryRouter`), compatibility with future Zustand + TanStack Query stack
+  - React Router mode: Declarative mode (`BrowserRouter` + `Routes` + `useSearchParams`) vs Data mode (`createBrowserRouter` + loaders) — criteria: simplicity of component-level data fetching with `AbortController`, avoiding loader mocking overhead in Vitest
+  - URL schema: nested detail route with query params (`/characters/:id?page=1&search=...`) vs all params in path (`/characters/page/1/details/1`) — criteria: preserving `page` and `search` when opening/closing details, compliance with Feature 4 (`Outlet` with route param)
+  - E2E structure: inline role-based specs (`e2e/catalog.spec.ts`) vs Page Object Model classes — criteria: avoiding boilerplate for 4 core journeys, readability, deterministic network stubbing via `page.route()`
+- **Decision & justification:**
+  - Selected **React Router (Declarative mode)** because it keeps routing straightforward via JSX `<Routes>` and `useSearchParams`, pairs cleanly with Zustand/TanStack Query later, and is easy to wrap in `<MemoryRouter>` during RTL unit tests.
+  - Selected **nested route `/characters/:id` + query params `?page=1&search=...`** so the detail view renders via `<Outlet />` beside the list without losing current pagination or search filters.
+  - Selected **inline Playwright specs** using role-based locators (`getByRole`, `getByLabel`) and `page.route()` network stubs, as 4 user flows do not warrant Page Object abstraction.
+- **Concepts explained:** declarative vs data router modes in React Router, URL search parameters synchronization (`useSearchParams`), nested routes with `<Outlet />`, and network stubbing in Playwright (`page.route`)
+- **TODO:** install `react-router` and Chromium for Playwright, create types and Rick & Morty API client (`src/types/character.ts`, `src/api/rickAndMortyApi.ts`)
+- **Skills used:** /options, /log-decision
