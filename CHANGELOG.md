@@ -27,3 +27,12 @@
 - **Concepts explained:** testing Zustand stores by resetting state via `useShopStore.setState`, verifying `document.documentElement.dataset.theme` updates in React Testing Library, and mocking `fetch` without external network calls
 - **TODO:** write `src/store/useShopStore.test.ts` and `src/App.test.tsx`, verify ≥80% coverage, and write Playwright E2E specs (`e2e/shop.spec.ts`)
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Completing Playwright E2E Tests and Final Verification
+
+- **Did:** Implemented Playwright E2E tests (`e2e/shop.spec.ts`) covering add-to-cart, quantity updates, cart persistence across navigation and page reload (`localStorage`), and light/dark theme toggling against `pnpm preview`, plus added `public/_redirects` for SPA routing fallback
+- **Options considered:** none (executed previously logged E2E scope and inline role-based spec structure decisions)
+- **Decision & justification:** stubbed `**/products**` via `page.route()` in Playwright so E2E tests run fast and deterministically against the built preview bundle without external FakeStore API dependencies
+- **Concepts explained:** verifying `localStorage` persistence across `page.reload()` and route transitions in Playwright, asserting root `data-theme` attribute changes (`toHaveAttribute`), and SPA fallback routing on static hosts
+- **TODO:** deploy `state-management_faratora` to Netlify and open a Pull Request into the `state-management` branch
+- **Skills used:** /log-decision
