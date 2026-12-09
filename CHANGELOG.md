@@ -17,3 +17,12 @@
 - **Concepts explained:** declarative vs data router modes in React Router, URL search parameters synchronization (`useSearchParams`), nested routes with `<Outlet />`, and network stubbing in Playwright (`page.route`)
 - **TODO:** install `react-router` and Chromium for Playwright, create types and Rick & Morty API client (`src/types/character.ts`, `src/api/rickAndMortyApi.ts`)
 - **Skills used:** /options, /log-decision
+
+## 2026-12-09 — Setting Up Base Routing, Shared Layout, About, and 404 Pages
+
+- **Did:** Installed `react-router`, created `Character` types and the Rick & Morty API client (`src/api/rickAndMortyApi.ts`), and configured `BrowserRouter` with `Layout` (`<Outlet />`), `AboutPage`, and `NotFoundPage`
+- **Options considered:** none (implemented previously logged Declarative mode and nested URL schema decisions)
+- **Decision & justification:** extracted `AppRoutes` separately from `BrowserRouter` and redirected `/` to `/characters?page=1` so the `page` query parameter is always explicit in the URL and routes remain easy to mount in `MemoryRouter` during unit tests
+- **Concepts explained:** `NavLink` vs `Link`, nested `<Outlet />` rendering, catch-all `*` route for 404 handling, and `Navigate` with `replace`
+- **TODO:** implement `CatalogPage` (URL-synced pagination and search) and `CharacterDetailPage` (master-detail panel)
+- **Skills used:** /log-decision
