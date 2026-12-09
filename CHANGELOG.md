@@ -53,3 +53,12 @@
 - **Concepts explained:** очистка эффектов через `AbortController`, предотвращение каскадных рендеров (`set-state-in-effect`), семантический тег `<output>` вместо `role="status"`
 - **TODO:** реализовать `ErrorBoundary` (Feature 7) с тестовой кнопкой ошибки и написать unit-тесты (Feature 8)
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Реализация ErrorBoundary и тестового триггера ошибки
+
+- **Did:** Реализовал классовый компонент `ErrorBoundary` с fallback UI и кнопкой сброса, а также компонент `BuggyTrigger` для демонстрации перехвата ошибок рендера
+- **Options considered:** перехват ошибки напрямую в `onClick` vs изменение флага состояния для выброса исключения при следующем рендере — критерии: специфика работы React Error Boundaries (перехватывают только ошибки рендера, методов жизненного цикла и конструкторов дочерних компонентов)
+- **Decision & justification:** вынес триггер в `BuggyTrigger`, где клик переводит `shouldThrow` в `true` и выбрасывает `Error` во время рендера, а `ErrorBoundary` логирует ошибку в `componentDidCatch` и отображает fallback UI с восстановлением
+- **Concepts explained:** границы применимости Error Boundaries в React, жизненный цикл `getDerivedStateFromError` и `componentDidCatch`, почему `ErrorBoundary` остаётся классовым компонентом
+- **TODO:** обсудить и зафиксировать стратегию тестирования (Decision Point 3) перед написанием unit-тестов (Feature 8)
+- **Skills used:** /log-decision
