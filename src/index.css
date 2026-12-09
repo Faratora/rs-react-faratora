@@ -32,19 +32,25 @@ body {
   color: var(--text);
 }
 
+.container {
+  max-width: 1160px;
+  margin: 1rem auto;
+  padding: 0 1.5rem;
+}
+
 .shop-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .shop-header__inner {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
+  background: var(--surface);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
 .shop-logo {
@@ -69,13 +75,11 @@ body {
 }
 
 .shop-layout {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 1.5rem;
   display: grid;
   grid-template-columns: 1fr minmax(290px, 340px);
   gap: 1.5rem;
   align-items: start;
+  padding: 1.5rem 0;
 }
 
 .product-grid {

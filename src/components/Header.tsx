@@ -6,15 +6,17 @@ export function Header() {
 
   return (
     <header className="shop-header">
-      <div className="shop-header__inner">
-        <span className="shop-logo">Mini-Shop</span>
-        <nav aria-label="Main navigation">
-          <NavLink to="/">Products</NavLink>
-          <NavLink to="/about">About</NavLink>
-        </nav>
-        <button type="button" onClick={toggleTheme} aria-label="Toggle theme">
-          {theme === 'light' ? 'Dark mode' : 'Light mode'}
-        </button>
+      <div className="container">
+        <div className="shop-header__inner">
+          <span className="shop-logo">Mini-Shop</span>
+          <nav aria-label="Main navigation">
+            <NavLink to="/">Products</NavLink>
+            <NavLink to="/about">About</NavLink>
+          </nav>
+          <button type="button" onClick={toggleTheme} aria-label="Toggle theme">
+            {theme === 'light' ? 'Dark mode' : 'Light mode'}
+          </button>
+        </div>
       </div>
     </header>
   );

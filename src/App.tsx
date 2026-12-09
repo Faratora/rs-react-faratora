@@ -8,14 +8,15 @@ import { ProductsPage } from './pages/ProductsPage';
 function ShopLayout() {
   return (
     <div className="app-shell">
-      <h1>Mini-shop</h1>
       <Header />
-      <main className="shop-layout">
-        <div className="shop-content">
-          <Outlet />
-        </div>
-        <CartSummary />
-      </main>
+      <div className="container">
+        <main className="shop-layout">
+          <div className="shop-content">
+            <Outlet />
+          </div>
+          <CartSummary />
+        </main>
+      </div>
     </div>
   );
 }
