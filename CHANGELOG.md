@@ -26,3 +26,12 @@
 - **Concepts explained:** `NavLink` vs `Link`, nested `<Outlet />` rendering, catch-all `*` route for 404 handling, and `Navigate` with `replace`
 - **TODO:** implement `CatalogPage` (URL-synced pagination and search) and `CharacterDetailPage` (master-detail panel)
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Implementing Catalog Page, URL Pagination, Search, and Master-Detail View
+
+- **Did:** Implemented `useCharacters`, `Pagination`, `CatalogPage`, and `CharacterDetailPage` with URL-synced `page` and `search` query params and nested `<Outlet />` detail view
+- **Options considered:** local component state for page/search vs URL search parameters as single source of truth (`useSearchParams`) — criteria: shareable/reloadable URLs, browser back/forward support, preserving filters when opening or closing the detail panel
+- **Decision & justification:** stored `page` and `search` exclusively in URL search params (enforcing `?page=1` by default and resetting `page` to `1` on new search queries) and derived loading state by comparing `loadedKey` with the current request key to satisfy React 19 `set-state-in-effect` rules
+- **Concepts explained:** `useSearchParams` synchronization, preserving query strings across nested `<Link>` transitions, avoiding cascading renders by deriving loading flags during render, and `AbortController` cleanup on route param changes
+- **TODO:** add semantic CSS layout for the master-detail catalog, write unit tests (Vitest + RTL), and write Playwright E2E tests
+- **Skills used:** /log-decision
