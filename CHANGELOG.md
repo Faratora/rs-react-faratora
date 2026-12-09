@@ -1,82 +1,82 @@
 # Decision log — Weather Dashboard (Task 1)
 
-## 2026-12-08 — Выбор useReducer для SavedLocation[]
+## 2026-12-08 — Choosing useReducer for SavedLocation[]
 
-- **Did:** Определил подход к управлению состоянием коллекции сохранённых локаций с поэлементными статусами
-- **Options considered:** useState (массив + сеттер) vs useReducer (объект состояния + dispatch) — критерии: согласованность мутаций, поэлементный FSM, изоляция тестов, размер кода, отладка; чтение: docs/hooks.md (Basic Hooks, Advanced Hooks)
-- **Decision & justification:** useReducer — у каждого элемента есть конечный автомат статусов, и я хочу тестировать переходы отдельно от компонента
-- **Concepts explained:** разница в подходах к управлению сложным состоянием с FSM на элемент
-- **TODO:** реализовать reducer с действиями add/remove/refetch/setStatus
+- **Did:** Defined the state management approach for the saved locations collection with per-item fetch statuses
+- **Options considered:** useState (array + setter) vs useReducer (state + dispatch) — criteria: mutation consistency, per-item FSM, test isolation, code size, debugging; reading: docs/hooks.md (Basic Hooks, Advanced Hooks)
+- **Decision & justification:** useReducer — each item has its own finite state machine, and I want to test state transitions independently from components
+- **Concepts explained:** differences in managing complex state with a per-item finite state machine
+- **TODO:** implement a reducer with add/remove/refetch/setStatus actions
 - **Skills used:** /options, /log-decision
 
-## 2026-12-08 — Проектирование экшенов редьюсера и базового каркаса
+## 2026-12-08 — Designing Reducer Actions and Initial Scaffolding
 
-- **Did:** Спроектировал набор экшенов для `savedLocationsReducer` (`add`, `remove`, `refetchStart`, `fetchSuccess`, `fetchError`) и устранил ошибки линтера/форматирования в стартовых файлах
-- **Options considered:** плоский `setStatus` + отдельный `refetch` vs семантические экшены с объединением `refetchStart` и перехода в `loading` — критерии: хранение `weather`/`error` при смене статуса, отсутствие лишнего промежуточного рендера перед `useEffect`
-- **Decision & justification:** объединил `refetch` и старт загрузки в один экшен `refetchStart` (ставит `status: 'loading'` и сбрасывает `error`), а для завершения запроса выделил `fetchSuccess` и `fetchError`, чтобы передавать `WeatherData` и текст ошибки
-- **Concepts explained:** моделирование экшенов как событий в чистом редьюсере и разделение синхронных переходов состояния с побочными эффектами в `useEffect`
-- **TODO:** реализовать кастомный хук `useLocalStorage` (Decision point 2) и связать его с `useReducer`
+- **Did:** Designed the action set for `savedLocationsReducer` (`add`, `remove`, `refetchStart`, `fetchSuccess`, `fetchError`) and fixed linter/formatter issues in the starter files
+- **Options considered:** flat `setStatus` + separate `refetch` vs semantic actions merging `refetchStart` with the `loading` transition — criteria: storing `weather`/`error` on status updates, avoiding an extra intermediate render before `useEffect`
+- **Decision & justification:** merged `refetch` and loading initiation into a single `refetchStart` action (sets `status: 'loading'` and clears `error`), and separated `fetchSuccess` and `fetchError` to pass `WeatherData` and error messages
+- **Concepts explained:** modeling actions as events in a pure reducer and separating synchronous state transitions from side effects in `useEffect`
+- **TODO:** implement the custom `useLocalStorage` hook (Decision point 2) and connect it to `useReducer`
 - **Skills used:** /log-decision
 
-## 2026-12-08 — Выбор кастомного хука useLocalStorage для персистентности
+## 2026-12-08 — Choosing a Custom useLocalStorage Hook for Persistence
 
-- **Did:** Определил архитектуру сохранения сохранённых локаций в `localStorage` и спроектировал обобщённый хук `useLocalStorage<T>`
-- **Options considered:** инлайн-чтение/запись `localStorage` внутри компонента vs переиспользуемый кастомный хук `useLocalStorage<T>` — критерии: переиспользуемость, инкапсуляция сериализации и обработки ошибок (`JSON.parse`, `QuotaExceededError`), изолированное тестирование, соответствие Feature 5
-- **Decision & justification:** вынести в отдельный кастомный хук `useLocalStorage<T>` с lazy-инициализацией и поддержкой функционального обновления, так как логика работы с браузерным хранилищем не относится к UI и должна тестироваться отдельно от компонентов
-- **Concepts explained:** lazy initialization в `useState`, обработка исключений `localStorage`, функциональные сеттеры `(prev: T) => T` для защиты от устаревших замыканий
-- **TODO:** реализовать `src/hooks/useLocalStorage.ts` и связать его с `savedLocationsReducer`
+- **Did:** Defined the persistence architecture for saved locations in `localStorage` and designed a generic `useLocalStorage<T>` hook
+- **Options considered:** inline `localStorage` read/write inside a component vs a reusable custom `useLocalStorage<T>` hook — criteria: reusability, encapsulation of serialization and error handling (`JSON.parse`, `QuotaExceededError`), isolated testing, compliance with Feature 5
+- **Decision & justification:** extract persistence into a dedicated custom `useLocalStorage<T>` hook with lazy initialization and functional update support, since browser storage logic does not belong in UI components and should be tested independently
+- **Concepts explained:** lazy initialization in `useState`, handling `localStorage` exceptions, functional setters `(prev: T) => T` to prevent stale closures
+- **TODO:** implement `src/hooks/useLocalStorage.ts` and connect it with `savedLocationsReducer`
 - **Skills used:** /options, /log-decision
 
-## 2026-12-08 — Реализация useLocalStorage и выделение API-слоя (Open-Meteo)
+## 2026-12-08 — Implementing useLocalStorage and Extracting the API Layer (Open-Meteo)
 
-- **Did:** Реализовал кастомный хук `useLocalStorage<T>` с функциональным обновлением и спроектировал отдельный модуль `src/api/weatherApi.ts` для геокодинга и получения погоды
-- **Options considered:** сетевые вызовы внутри компонентов через `useCallback` vs выделенный API-модуль с `AbortSignal` — критерии: переиспользование в поиске и карточках списка, отмена устаревших запросов, чистота компонентов и простота мокирования в тестах
-- **Decision & justification:** вынес `searchCity` и `fetchWeather` в `src/api/weatherApi.ts`, всегда запрашиваю температуру в Цельсиях (`tempC`), а в Фаренгейты конвертирую только при отображении под выбранный `units` локации
-- **Concepts explained:** устранение stale closure в кастомном хуке через функциональный сеттер `setState(prev => ...)`, работа с `AbortSignal` в `fetch` и разделение хранения данных (`tempC`) и их представления (`metric`/`imperial`)
-- **TODO:** написать `src/api/weatherApi.ts`, разбить `SavedLocationsList` на список и карточку `SavedLocationItem` с `AbortController` в `useEffect`
+- **Did:** Implemented the custom `useLocalStorage<T>` hook with functional updates and designed a dedicated `src/api/weatherApi.ts` module for geocoding and weather fetching
+- **Options considered:** network calls inside components via `useCallback` vs a dedicated API module with `AbortSignal` — criteria: reuse across search and list items, cancelling stale requests, clean components, and easy mocking in tests
+- **Decision & justification:** extracted `searchCity` and `fetchWeather` into `src/api/weatherApi.ts`, always requesting temperature in Celsius (`tempC`) and converting to Fahrenheit only at render time based on the location's `units`
+- **Concepts explained:** preventing stale closures in custom hooks via functional setters `setState(prev => ...)`, using `AbortSignal` in `fetch`, and separating data storage (`tempC`) from presentation (`metric`/`imperial`)
+- **TODO:** write `src/api/weatherApi.ts`, split `SavedLocationsList` into a list and a `SavedLocationItem` card with `AbortController` in `useEffect`
 - **Skills used:** /log-decision
 
-## 2026-12-08 — Проектирование композиции UI и поднятие состояния в App
+## 2026-12-08 — Designing UI Composition and Lifting State to App
 
-- **Did:** Спроектировал декомпозицию интерфейса на компоненты (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `SavedLocationItem`) и определил `App` как единый источник состояния
-- **Options considered:** локальный `useReducer` внутри `SavedLocationsList` vs поднятие `locations` (через `useLocalStorage` + `savedLocationsReducer`) в `App` — критерии: обмен данными между карточкой поиска и списком сохранённых локаций, изоляция `useEffect` на уровне отдельной карточки, лимит строк Oxlint (`max-lines-per-function`)
-- **Decision & justification:** поднял состояние `locations` в `App`, чтобы `WeatherCard` мог добавлять найденный город в избранное, а `SavedLocationItem` запускал свой `useEffect` с `AbortController` только при собственном `status === 'loading'` без перезапуска соседних запросов
-- **Concepts explained:** поднятие состояния (lifting state up) в React, декомпозиция списков для изоляции эффектов и соблюдения порога сложности функций
-- **TODO:** реализовать `SearchBar`, `WeatherCard`, выделить `SavedLocationItem` и подключить их в `src/App.tsx`
+- **Did:** Designed the UI decomposition into components (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `SavedLocationItem`) and established `App` as the single source of state
+- **Options considered:** local `useReducer` inside `SavedLocationsList` vs lifting `locations` (via `useLocalStorage` + `savedLocationsReducer`) to `App` — criteria: sharing data between the search result card and the saved locations list, isolating `useEffect` per item, Oxlint line limit (`max-lines-per-function`)
+- **Decision & justification:** lifted `locations` state to `App` so `WeatherCard` can add found cities to saved locations, while `SavedLocationItem` runs its own `useEffect` with `AbortController` only when its own `status === 'loading'` without restarting sibling requests
+- **Concepts explained:** lifting state up in React, decomposing lists to isolate side effects and keep functions below complexity thresholds
+- **TODO:** implement `SearchBar`, `WeatherCard`, extract `SavedLocationItem`, and wire them in `src/App.tsx`
 - **Skills used:** /log-decision
 
-## 2026-12-08 — Реализация UI-компонентов и сборка главного экрана в App
+## 2026-12-08 — Implementing UI Components and Assembling the Main Screen in App
 
-- **Did:** Реализовал `SearchBar`, `WeatherCard`, `SavedLocationItem`, обновил `SavedLocationsList` и собрал приложение в `src/App.tsx` через кастомные хуки `useSavedLocations` и `useWeatherSearch`
-- **Options considered:** единый `useEffect` на весь массив локаций vs изолированный `useEffect` с `AbortController` внутри `SavedLocationItem`, а также запуск `setSearch` внутри `useEffect` vs в обработчике события — критерии: отсутствие дублирующих запросов, соблюдение правила React 19 `set-state-in-effect` и лимита строк Oxlint (`max-lines-per-function`)
-- **Decision & justification:** перенёс `useEffect` с `AbortController` в `SavedLocationItem`, вынес логику поиска в `useWeatherSearch` со сменой статуса на `'loading'` в обработчике события `startSearch`, а состояние списка — в `useSavedLocations`
-- **Concepts explained:** очистка эффектов через `AbortController`, предотвращение каскадных рендеров (`set-state-in-effect`), семантический тег `<output>` вместо `role="status"`
-- **TODO:** реализовать `ErrorBoundary` (Feature 7) с тестовой кнопкой ошибки и написать unit-тесты (Feature 8)
+- **Did:** Implemented `SearchBar`, `WeatherCard`, `SavedLocationItem`, refactored `SavedLocationsList` into a presentational list, and assembled the app in `src/App.tsx` using custom hooks `useSavedLocations` and `useWeatherSearch`
+- **Options considered:** a single `useEffect` over the whole locations array vs an isolated `useEffect` with `AbortController` inside `SavedLocationItem`, and setting loading state inside `useEffect` vs in the event handler — criteria: avoiding duplicate requests, complying with React 19 `set-state-in-effect` rule and Oxlint `max-lines-per-function` limit
+- **Decision & justification:** placed `useEffect` with `AbortController` inside `SavedLocationItem`, extracted search logic into `useWeatherSearch` setting `'loading'` in the `startSearch` event handler, and managed the saved list via `useSavedLocations`
+- **Concepts explained:** effect cleanup with `AbortController`, avoiding cascading renders (`set-state-in-effect`), using semantic `<output>` instead of `role="status"`
+- **TODO:** implement `ErrorBoundary` (Feature 7) with a test error trigger button and write unit tests (Feature 8)
 - **Skills used:** /log-decision
 
-## 2026-12-09 — Реализация ErrorBoundary и тестового триггера ошибки
+## 2026-12-09 — Implementing ErrorBoundary and Test Error Trigger
 
-- **Did:** Реализовал классовый компонент `ErrorBoundary` с fallback UI и кнопкой сброса, а также компонент `BuggyTrigger` для демонстрации перехвата ошибок рендера
-- **Options considered:** перехват ошибки напрямую в `onClick` vs изменение флага состояния для выброса исключения при следующем рендере — критерии: специфика работы React Error Boundaries (перехватывают только ошибки рендера, методов жизненного цикла и конструкторов дочерних компонентов)
-- **Decision & justification:** вынес триггер в `BuggyTrigger`, где клик переводит `shouldThrow` в `true` и выбрасывает `Error` во время рендера, а `ErrorBoundary` логирует ошибку в `componentDidCatch` и отображает fallback UI с восстановлением
-- **Concepts explained:** границы применимости Error Boundaries в React, жизненный цикл `getDerivedStateFromError` и `componentDidCatch`, почему `ErrorBoundary` остаётся классовым компонентом
-- **TODO:** обсудить и зафиксировать стратегию тестирования (Decision Point 3) перед написанием unit-тестов (Feature 8)
+- **Did:** Implemented the class-based `ErrorBoundary` component with fallback UI and a reset button, along with `BuggyTrigger` to demonstrate catching render errors
+- **Options considered:** throwing an error directly inside `onClick` vs updating state to throw during the next render — criteria: how React Error Boundaries work (they only catch errors during rendering, lifecycle methods, and constructors of child components)
+- **Decision & justification:** extracted the trigger into `BuggyTrigger`, where clicking sets `shouldThrow` to `true` and throws an `Error` on render, while `ErrorBoundary` logs the error in `componentDidCatch` and renders fallback UI with recovery
+- **Concepts explained:** scope and limitations of React Error Boundaries, `getDerivedStateFromError` and `componentDidCatch` lifecycles, and why `ErrorBoundary` remains a class component
+- **TODO:** discuss and log the testing strategy (Decision Point 3) before writing unit tests (Feature 8)
 - **Skills used:** /log-decision
 
-## 2026-12-09 — Выбор стратегии тестирования (Decision Point 3)
+## 2026-12-09 — Choosing Testing Strategy (Decision Point 3)
 
-- **Did:** Определил стратегию тестирования перед написанием unit- и интеграционных тестов (Feature 8)
-- **Options considered:** тестирование деталей реализации (внутренний стейт, структура тегов, CSS-классы) vs тестирование поведения пользователя и контрактов модулей — критерии: устойчивость тестов к рефакторингу, соответствие философии React Testing Library и требованиям Feature 8
-- **Decision & justification:** тестирую пользовательские сценарии через доступные роли и видимый текст (`getByRole`, `getByLabelText`, `findByText`) с мокированием сети на уровне `fetch` / API, а редьюсер и `useLocalStorage` — как чистые контракты «вход → выход»
-- **Concepts explained:** отличие user-visible behavior от implementation details в React Testing Library, мокирование асинхронных запросов без обращения к реальной сети
-- **TODO:** написать unit-тесты для `savedLocationsReducer`, `useLocalStorage`, `ErrorBoundary` и компонентов (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `App`) с покрытием ≥80% statements
+- **Did:** Defined the testing strategy before writing unit and integration tests (Feature 8)
+- **Options considered:** testing implementation details (internal state, DOM tag structure, CSS classes) vs testing user-visible behavior and module contracts — criteria: resilience to refactoring, alignment with React Testing Library philosophy and Feature 8 requirements
+- **Decision & justification:** test user flows through accessible roles and visible text (`getByRole`, `getByLabelText`, `findByText`) with network calls mocked at the `fetch` / API level, and test the reducer and `useLocalStorage` as pure input-to-output contracts
+- **Concepts explained:** distinguishing user-visible behavior from implementation details in React Testing Library, mocking asynchronous requests without real network access
+- **TODO:** write unit tests for `savedLocationsReducer`, `useLocalStorage`, `ErrorBoundary`, and components (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `App`) targeting ≥80% statement coverage
 - **Skills used:** /options, /log-decision
 
-## 2026-12-09 — Реализация unit- и интеграционных тестов (Feature 8)
+## 2026-12-09 — Implementing Unit and Integration Tests (Feature 8)
 
-- **Did:** Написал тесты для `savedLocationsReducer`, `useLocalStorage`, `weatherApi` и пользовательских сценариев в `App` (поиск в metric/imperial, сохранение, refetch, обработка ошибок и перехват в `ErrorBoundary`)
-- **Options considered:** реальные сетевые запросы vs мокирование `globalThis.fetch` через `vi.spyOn` — критерии: детерминированность тестов, проверка ветвей ошибок и пустых ответов, выполнение требования Feature 8 (отсутствие сети в тестах)
-- **Decision & justification:** замокировал `globalThis.fetch` на уровне ответов Open-Meteo, что позволило проверить весь цикл `idle → loading → success/error` и превысить порог покрытия ≥80% statements / ≥50% branches, functions, lines
-- **Concepts explained:** мокирование глобального `fetch` в Vitest (`mockResolvedValueOnce`), тестирование кастомных хуков через `renderHook` и `act`, асинхронные запросы `findByText` / `findByRole` в React Testing Library
-- **TODO:** проверить итоговую сборку (`pnpm build`), задеплоить приложение и открыть Pull Request в ветку `functional-components`
+- **Did:** Wrote tests for `savedLocationsReducer`, `useLocalStorage`, `weatherApi`, and user workflows in `App` (searching in metric/imperial, saving, refetching, error handling, and `ErrorBoundary` recovery)
+- **Options considered:** real network calls vs mocking `globalThis.fetch` via `vi.spyOn` — criteria: deterministic test execution, testing error and empty response branches, meeting Feature 8 requirement (no real network in tests)
+- **Decision & justification:** mocked `globalThis.fetch` at the Open-Meteo response level, covering the full `idle → loading → success/error` lifecycle and exceeding the ≥80% statements / ≥50% branches, functions, and lines coverage thresholds
+- **Concepts explained:** mocking global `fetch` in Vitest (`mockResolvedValueOnce`), testing custom hooks with `renderHook` and `act`, asynchronous queries (`findByText` / `findByRole`) in React Testing Library
+- **TODO:** verify production build (`pnpm build`), deploy the application, and open a Pull Request into the `functional-components` branch
 - **Skills used:** /log-decision
