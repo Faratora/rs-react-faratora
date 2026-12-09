@@ -23,7 +23,7 @@ export function SearchBar({ onSearch, disabled = false }: SearchBarProps) {
         type="text"
         value={city}
         onChange={(e) => setCity(e.target.value)}
-        placeholder="Enter city name..."
+        placeholder="e.g. Berlin"
         aria-label="City name"
       />
       <select
