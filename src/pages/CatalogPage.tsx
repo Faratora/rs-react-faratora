@@ -9,6 +9,9 @@ function parsePage(raw: string | null): number {
   return Number.isFinite(num) && num >= 1 ? Math.floor(num) : 1;
 }
 
+const FALLBACK_AVATAR =
+  'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" fill="%23e2e8f0"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%2364748b" font-family="sans-serif" font-size="12">No img</text></svg>';
+
 function CharacterGrid({
   characters,
   queryString,
@@ -21,7 +24,17 @@ function CharacterGrid({
       {characters.map((char) => (
         <li key={char.id}>
           <Link to={`/characters/${char.id}?${queryString}`}>
-            <img src={char.image} alt={char.name} width={80} height={80} />
+            <img
+              src={char.image}
+              alt={char.name}
+              width={80}
+              height={80}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(e) => {
+                e.currentTarget.src = FALLBACK_AVATAR;
+              }}
+            />
             <div>
               <strong>{char.name}</strong>
               <span>
