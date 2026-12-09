@@ -46,3 +46,12 @@
 - **Concepts explained:** deterministic E2E network interception with Playwright `page.route`, URL assertions (`expect(page).toHaveURL`), and testing against the production preview build
 - **TODO:** write Vitest + RTL unit tests (`rickAndMortyApi.test.ts`, `App.test.tsx`) and Playwright E2E tests (`e2e/catalog.spec.ts`)
 - **Skills used:** /options, /log-decision
+
+## 2026-12-09 — Completing Unit and Playwright E2E Tests
+
+- **Did:** Implemented unit tests (`src/App.test.tsx`) covering routing, pagination, search, detail view, About, and 404 routes (~84.5% statement coverage) and Playwright E2E tests (`e2e/catalog.spec.ts`) covering pagination, master-detail open/close, search URL sync, and 404 recovery against `pnpm preview`
+- **Options considered:** none (executed previously logged testing and E2E scope decisions)
+- **Decision & justification:** stubbed Rick & Morty API endpoints via `vi.spyOn(globalThis, 'fetch')` in Vitest and `page.route('**/api/character**', ...)` in Playwright so both test suites run fast and deterministically without external network dependencies
+- **Concepts explained:** `MemoryRouter` testing setup for declarative React Router apps, deterministic network stubbing in Playwright, and SPA fallback configuration via `public/_redirects`
+- **TODO:** deploy the production build from `routing_faratora` and open a Pull Request into the `routing` branch
+- **Skills used:** /log-decision
