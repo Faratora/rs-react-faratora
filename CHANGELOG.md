@@ -18,3 +18,12 @@
 - **Concepts explained:** lack of selective subscriptions in React Context vs selector-based subscriptions in Zustand, immutable state updates without direct mutation, `persist` middleware with `partialize`, and controlled DOM attribute synchronization (`dataset.theme`) inside `useEffect`
 - **TODO:** install `zustand` and `react-router`, create product types/data, `ThemeContext`, and `useShopStore`
 - **Skills used:** /options, /log-decision
+
+## 2026-12-09 — Implementing Mini-Shop UI Components and Unit Test Plan
+
+- **Did:** Implemented `ThemeContext` + `useTheme`, `Header` with theme toggle, `ProductsPage`, `AboutPage`, and `CartSummary` with selective Zustand subscriptions and `localStorage` persistence; designed unit tests for `useShopStore` and `App` user flows
+- **Options considered:** testing Zustand store actions directly vs testing only through rendered UI — criteria: isolating pure state transitions (`addToCart`, `updateQuantity`, API fallback) from UI interactions while verifying `ThemeContext` DOM sync and cross-route cart persistence in integration tests
+- **Decision & justification:** combine direct unit tests for `useShopStore` (`src/store/useShopStore.test.ts`) with integration tests via `MemoryRouter` and `ThemeProvider` (`src/App.test.tsx`), resetting `localStorage` and store state in `beforeEach` and mocking `globalThis.fetch`
+- **Concepts explained:** testing Zustand stores by resetting state via `useShopStore.setState`, verifying `document.documentElement.dataset.theme` updates in React Testing Library, and mocking `fetch` without external network calls
+- **TODO:** write `src/store/useShopStore.test.ts` and `src/App.test.tsx`, verify ≥80% coverage, and write Playwright E2E specs (`e2e/shop.spec.ts`)
+- **Skills used:** /log-decision
