@@ -1,11 +1,85 @@
 import { render, screen } from '@testing-library/react';
-import { App } from './App';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AppRoutes } from './App';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
-describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /character catalog/iu })).toBeInTheDocument();
+const rick = {
+  id: 1,
+  name: 'Rick Sanchez',
+  status: 'Alive',
+  species: 'Human',
+  gender: 'Male',
+  image: 'https://example.com',
+  origin: { name: 'Earth (C-137)' },
+  location: { name: 'Citadel of Ricks' },
+};
+
+const morty = { ...rick, id: 2, name: 'Morty Smith' };
+
+function setupFetchMock() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation((input) => {
+    const url = String(input);
+    let body: unknown = { info: { count: 2, pages: 2, next: 'p2', prev: null }, results: [rick] };
+    if (url.endsWith('/api/character/1')) body = rick;
+    else if (url.endsWith('/api/character/2')) body = morty;
+    else if (url.includes('name=Morty')) {
+      body = { info: { count: 1, pages: 1, next: null, prev: null }, results: [morty] };
+    } else if (url.includes('page=2')) {
+      body = { info: { count: 2, pages: 2, next: null, prev: 'p1' }, results: [morty] };
+    }
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve(body),
+    } as Response);
+  });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('Character Catalog routing and pagination', () => {
+  it('renders list, paginates, searches, and opens/closes detail view', async () => {
+    const user = userEvent.setup();
+    setupFetchMock();
+
+    render(
+      <MemoryRouter initialEntries={['/characters']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /next/iu }));
+    expect(await screen.findByText('Morty Smith')).toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: /search characters/iu }), 'Morty');
+    await user.click(screen.getByRole('button', { name: /search/iu }));
+    expect(await screen.findByText('Page 1 of 1')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /morty smith/iu }));
+    expect(await screen.findByRole('heading', { name: /character details/iu })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: /close details/iu }));
+    expect(screen.queryByRole('heading', { name: /character details/iu })).not.toBeInTheDocument();
+  });
+});
+
+describe('About and 404 routes', () => {
+  it('renders About page and 404 page for unknown routes', async () => {
+    const user = userEvent.setup();
+    setupFetchMock();
+
+    render(
+      <MemoryRouter initialEntries={['/does-not-exist']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: /404/iu })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /about/iu }));
+    expect(screen.getByRole('heading', { name: /about character catalog/iu })).toBeInTheDocument();
   });
 });
