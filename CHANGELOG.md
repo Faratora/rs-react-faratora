@@ -35,3 +35,14 @@
 - **Concepts explained:** `useSearchParams` synchronization, preserving query strings across nested `<Link>` transitions, avoiding cascading renders by deriving loading flags during render, and `AbortController` cleanup on route param changes
 - **TODO:** add semantic CSS layout for the master-detail catalog, write unit tests (Vitest + RTL), and write Playwright E2E tests
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Defining E2E Scope, Journeys, and Network Stubbing (Decision Point 4)
+
+- **Did:** Defined the exact user journeys, spec organization, and network interception approach for Playwright E2E tests before creating test files
+- **Options considered:**
+  - Scope & organization: a single cohesive spec `e2e/catalog.spec.ts` covering all 4 journeys vs separate spec files per route — criteria: shared `page.route` API fixture setup, fast headless execution against `pnpm preview`, clarity for 4 core flows
+  - Network handling: live Rick & Morty API calls vs deterministic stubbing via `page.route('**/api/character**', ...)` — criteria: eliminating network flakiness and rate-limit failures in CI, testing predictable pagination and detail payloads
+- **Decision & justification:** organize all 4 core journeys (URL-synced pagination, master-detail open/close via `<Outlet />`, search resetting page to 1, and 404 fallback route) in `e2e/catalog.spec.ts` with deterministic `page.route()` stubs, keeping assertions strictly on user-visible roles, text, and browser URL (`toHaveURL`)
+- **Concepts explained:** deterministic E2E network interception with Playwright `page.route`, URL assertions (`expect(page).toHaveURL`), and testing against the production preview build
+- **TODO:** write Vitest + RTL unit tests (`rickAndMortyApi.test.ts`, `App.test.tsx`) and Playwright E2E tests (`e2e/catalog.spec.ts`)
+- **Skills used:** /options, /log-decision
