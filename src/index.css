@@ -165,3 +165,62 @@ li {
 .weather-card button {
   align-self: flex-start;
 }
+.saved-section__header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.saved-section__header h2 {
+  margin: 0;
+}
+
+.saved-section__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background-color: #e2e8f0;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.saved-item {
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+}
+
+.saved-item__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.saved-item__coords,
+.saved-item__desc {
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.saved-item__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.btn-danger-outline {
+  background-color: transparent;
+  color: #dc2626;
+  border-color: #fca5a5;
+}

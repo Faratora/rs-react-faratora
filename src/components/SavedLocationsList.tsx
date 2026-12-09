@@ -17,8 +17,11 @@ export function SavedLocationsList({
   onError,
 }: SavedLocationsListProps) {
   return (
-    <section aria-label="Saved locations">
-      <h2>Saved Locations</h2>
+    <section aria-label="Saved locations" className="saved-section">
+      <div className="saved-section__header">
+        <h2>Saved locations</h2>
+        <span className="saved-section__count">{locations.length}</span>
+      </div>
       {locations.length === 0 ? (
         <p>No saved locations yet.</p>
       ) : (

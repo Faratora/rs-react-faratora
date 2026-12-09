@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { fetchWeather } from '../api/weatherApi';
-import type { SavedLocation, Units, WeatherData } from '../types/weather';
+import type { SavedLocation, WeatherData } from '../types/weather';
+import { formatTemp, getWeatherLabel } from '../utils/weatherFormat';
 
 interface SavedLocationItemProps {
   location: SavedLocation;
@@ -10,9 +11,24 @@ interface SavedLocationItemProps {
   onError: (id: string, error: string) => void;
 }
 
-function formatTemp(tempC: number, units: Units): string {
-  const value = units === 'metric' ? tempC : (tempC * 9) / 5 + 32;
-  return `${value.toFixed(1)}${units === 'metric' ? '°C' : '°F'}`;
+function SavedLocationWeather({ location }: { location: SavedLocation }) {
+  if (location.status === 'loading') return <output>Loading...</output>;
+  if (location.status === 'error') return <span role="alert">{location.error}</span>;
+  if (!location.weather) return <span>Not fetched</span>;
+
+  const time = new Date(location.weather.fetchedAt).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+  return (
+    <>
+      <strong>{formatTemp(location.weather.tempC, location.units)}</strong>{' '}
+      <span className="saved-item__desc">
+        {getWeatherLabel(location.weather.code)} · {time}
+      </span>
+    </>
+  );
 }
 
 export function SavedLocationItem({
@@ -37,24 +53,29 @@ export function SavedLocationItem({
   }, [location.id, location.status, location.latitude, location.longitude, onSuccess, onError]);
 
   return (
-    <li>
-      <strong>{location.name}</strong> ({location.units}) —{' '}
-      {location.status === 'loading' && <output>Loading...</output>}
-      {location.status === 'error' && <span role="alert">{location.error}</span>}
-      {location.status !== 'loading' && location.weather && (
-        <span>{formatTemp(location.weather.tempC, location.units)}</span>
-      )}
-      {location.status === 'idle' && !location.weather && <span>Not fetched</span>}{' '}
-      <button
-        type="button"
-        onClick={() => onRefetch(location.id)}
-        disabled={location.status === 'loading'}
-      >
-        Refetch
-      </button>{' '}
-      <button type="button" onClick={() => onRemove(location.id)}>
-        Remove
-      </button>
+    <li className="saved-item">
+      <div className="saved-item__info">
+        <strong>{location.name}</strong>
+        <span className="saved-item__coords">
+          {location.latitude.toFixed(2)}, {location.longitude.toFixed(2)}
+        </span>
+      </div>
+      <div className="saved-item__weather">
+        <SavedLocationWeather location={location} />
+      </div>
+      <div className="saved-item__actions">
+        <button
+          type="button"
+          className="btn-outline"
+          onClick={() => onRefetch(location.id)}
+          disabled={location.status === 'loading'}
+        >
+          Refetch
+        </button>
+        <button type="button" className="btn-danger-outline" onClick={() => onRemove(location.id)}>
+          Remove
+        </button>
+      </div>
     </li>
   );
 }
