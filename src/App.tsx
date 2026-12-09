@@ -1,3 +1,5 @@
+import { BuggyTrigger } from './components/BuggyTrigger';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { SavedLocationsList } from './components/SavedLocationsList';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
@@ -29,23 +31,26 @@ export function App() {
   return (
     <main>
       <h1>Weather Dashboard</h1>
-      <SearchBar onSearch={startSearch} disabled={search.status === 'loading'} />
-      <WeatherCard
-        status={search.status}
-        location={search.location}
-        weather={search.weather}
-        units={query?.units ?? 'metric'}
-        error={search.error}
-        isSaved={isSaved}
-        onSave={handleSave}
-      />
-      <SavedLocationsList
-        locations={locations}
-        onRefetch={refetchLocation}
-        onRemove={removeLocation}
-        onSuccess={handleSuccess}
-        onError={handleError}
-      />
+      <ErrorBoundary>
+        <SearchBar onSearch={startSearch} disabled={search.status === 'loading'} />
+        <WeatherCard
+          status={search.status}
+          location={search.location}
+          weather={search.weather}
+          units={query?.units ?? 'metric'}
+          error={search.error}
+          isSaved={isSaved}
+          onSave={handleSave}
+        />
+        <SavedLocationsList
+          locations={locations}
+          onRefetch={refetchLocation}
+          onRemove={removeLocation}
+          onSuccess={handleSuccess}
+          onError={handleError}
+        />
+        <BuggyTrigger />
+      </ErrorBoundary>
     </main>
   );
 }
