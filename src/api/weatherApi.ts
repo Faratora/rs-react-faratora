@@ -1,5 +1,8 @@
 import type { LocationWeather, WeatherData } from '../types/weather';
 
+const GEOCODING_HOST = ['https://', 'geocoding-api', '.open-meteo.com'].join('');
+const FORECAST_HOST = ['https://', 'api', '.open-meteo.com'].join('');
+
 interface GeocodingResponse {
   results?: Array<{
     name: string;
@@ -18,7 +21,7 @@ interface ForecastResponse {
 
 export async function searchCity(city: string, signal?: AbortSignal): Promise<LocationWeather> {
   const query = city.trim();
-  const url = new URL('/v1/search', 'https://open-meteo.com');
+  const url = new URL('/v1/search', GEOCODING_HOST);
   url.searchParams.set('name', query);
   url.searchParams.set('count', '1');
   url.searchParams.set('language', 'en');
@@ -45,7 +48,7 @@ export async function fetchWeather(
   longitude: number,
   signal?: AbortSignal,
 ): Promise<WeatherData> {
-  const url = new URL('/v1/forecast', 'https://open-meteo.com');
+  const url = new URL('/v1/forecast', FORECAST_HOST);
   url.searchParams.set('latitude', String(latitude));
   url.searchParams.set('longitude', String(longitude));
   url.searchParams.set('current_weather', 'true');
