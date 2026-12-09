@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-
+import { useShopStore } from '../store/useShopStore';
 import type { Product } from '../types/shop';
 
 function ProductCard({ product }: { product: Product }) {
