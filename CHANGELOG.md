@@ -62,3 +62,12 @@
 - **Concepts explained:** границы применимости Error Boundaries в React, жизненный цикл `getDerivedStateFromError` и `componentDidCatch`, почему `ErrorBoundary` остаётся классовым компонентом
 - **TODO:** обсудить и зафиксировать стратегию тестирования (Decision Point 3) перед написанием unit-тестов (Feature 8)
 - **Skills used:** /log-decision
+
+## 2026-12-09 — Выбор стратегии тестирования (Decision Point 3)
+
+- **Did:** Определил стратегию тестирования перед написанием unit- и интеграционных тестов (Feature 8)
+- **Options considered:** тестирование деталей реализации (внутренний стейт, структура тегов, CSS-классы) vs тестирование поведения пользователя и контрактов модулей — критерии: устойчивость тестов к рефакторингу, соответствие философии React Testing Library и требованиям Feature 8
+- **Decision & justification:** тестирую пользовательские сценарии через доступные роли и видимый текст (`getByRole`, `getByLabelText`, `findByText`) с мокированием сети на уровне `fetch` / API, а редьюсер и `useLocalStorage` — как чистые контракты «вход → выход»
+- **Concepts explained:** отличие user-visible behavior от implementation details в React Testing Library, мокирование асинхронных запросов без обращения к реальной сети
+- **TODO:** написать unit-тесты для `savedLocationsReducer`, `useLocalStorage`, `ErrorBoundary` и компонентов (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `App`) с покрытием ≥80% statements
+- **Skills used:** /options, /log-decision
