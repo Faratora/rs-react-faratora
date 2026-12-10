@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { fetchWeather, searchCity } from '../api/weatherApi';
 import type { LocationWeather, Status, Units, WeatherData } from '../types/weather';
 
@@ -22,6 +22,7 @@ export function useWeatherSearch() {
     location: null,
     weather: null,
   });
+  const searchIdRef = useRef(0);
 
   useEffect(() => {
     if (!query) return;
@@ -47,7 +48,8 @@ export function useWeatherSearch() {
 
   const startSearch = (city: string, units: Units) => {
     setSearch({ status: 'loading', location: null, weather: null });
-    setQuery({ city, units, id: Date.now() });
+    searchIdRef.current += 1;
+    setQuery({ city, units, id: searchIdRef.current });
   };
 
   return { query, search, startSearch };
