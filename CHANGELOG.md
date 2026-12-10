@@ -80,3 +80,12 @@
 - **Concepts explained:** mocking global `fetch` in Vitest (`mockResolvedValueOnce`), testing custom hooks with `renderHook` and `act`, asynchronous queries (`findByText` / `findByRole`) in React Testing Library
 - **TODO:** verify production build (`pnpm build`), deploy the application, and open a Pull Request into the `functional-components` branch
 - **Skills used:** /log-decision
+
+## 2026-12-10 — Replacing Date.now() id with useRef counter in useWeatherSearch
+
+- **Did:** Switched `SearchQuery.id` generation from `Date.now()` to an incrementing `useRef` counter, ensuring effect re-runs even on rapid repeated searches with identical city
+- **Options considered:** `crypto.randomUUID()` (string, globally unique, needs secure context, harder to mock in tests) vs `useRef` counter (numeric, deterministic in tests, no type change, environment-agnostic) — criteria: collision risk, type churn, test determinism, environment support
+- **Decision & justification:** useRef counter — deterministic in tests (1, 2, 3...), no type change needed, works in any environment, and semantically represents "attempt number" rather than an entity identifier
+- **Concepts explained:** React 18+ automatic batching of `setSearch`/`setQuery`, and why a stable identity value is needed to force `useEffect` re-runs
+- **TODO:** none
+- **Skills used:** /options, /log-decision
