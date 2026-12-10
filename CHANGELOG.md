@@ -15,6 +15,7 @@
 - **Options considered:** flat `setStatus` + separate `refetch` vs semantic actions merging `refetchStart` with the `loading` transition — criteria: storing `weather`/`error` on status updates, avoiding an extra intermediate render before `useEffect`
 - **Decision & justification:** merged `refetch` and loading initiation into a single `refetchStart` action (sets `status: 'loading'` and clears `error`), and separated `fetchSuccess` and `fetchError` to pass `WeatherData` and error messages
 - **Concepts explained:** modeling actions as events in a pure reducer and separating synchronous state transitions from side effects in `useEffect`
+- **Renamed later:** `fetchSuccess` → `refetchSuccess`, `fetchError` → `refetchError` for consistency with `refetchStart`
 - **TODO:** implement the custom `useLocalStorage` hook (Decision point 2) and connect it to `useReducer`
 - **Skills used:** /log-decision
 
