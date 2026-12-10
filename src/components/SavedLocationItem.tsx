@@ -60,7 +60,7 @@ export function SavedLocationItem({
           {location.latitude.toFixed(2)}, {location.longitude.toFixed(2)}
         </span>
       </div>
-      <div className="saved-item__weather">
+      <div>
         <SavedLocationWeather location={location} />
       </div>
       <div className="saved-item__actions">
