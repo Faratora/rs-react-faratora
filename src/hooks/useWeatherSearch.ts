@@ -35,7 +35,7 @@ export function useWeatherSearch() {
           location.longitude,
           controller.signal,
         );
-        setSearch({ status: 'success', location, weather });
+        setSearch({ status: 'success', location, weather, error: undefined });
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
