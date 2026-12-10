@@ -89,3 +89,17 @@
 - **Concepts explained:** React 18+ automatic batching of `setSearch`/`setQuery`, and why a stable identity value is needed to force `useEffect` re-runs
 - **TODO:** none
 - **Skills used:** /options, /log-decision
+
+## AI assistant usage
+
+- **Tooling:** DeepSeek Chat.
+- **Where AI helped:** boilerplate for Vitest config and test skeletons, syntax reminders for `useReducer` dispatch typing, initial drafts of commit messages.
+- **Where I decided myself (rejected AI suggestions):**
+  - **State:** AI proposed `zustand` for the saved locations; rejected — `useReducer` + `useLocalStorage` is enough for a single-screen dashboard, and `zustand` would have been an unjustified dependency.
+  - **Routing:** AI suggested `react-router`; rejected — SPA with a single route, no need.
+  - **Network layer:** AI's first draft used bare `fetch` inside `useEffect` without `AbortController`; replaced with `AbortSignal` cleanup to prevent race conditions.
+  - **Error trigger:** AI proposed throwing directly in `onClick`; rejected after checking React docs — Error Boundaries do not catch event-handler errors, so I used the `BuggyTrigger` render-throw pattern.
+  - **Types:** AI used `any` in the API adapter; replaced with explicit `WeatherData` / `SavedLocation` interfaces.
+  - **Search id:** AI proposed `crypto.randomUUID()` for `SearchQuery.id`; rejected — a `useRef` counter is deterministic in tests and does not require a secure context.
+- **AI code verification:** every generated fragment was run through `oxlint`, `tsc --noEmit`, and the Vitest suite; logic of `formatTemp` (rounding, negative temperatures, `-0.0`) was reviewed manually.
+- **Sensitive data:** no API keys, tokens, `.env` contents, or private prompts are stored in this log or in the repository.
