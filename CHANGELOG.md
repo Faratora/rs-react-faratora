@@ -1,15 +1,23 @@
-# Decision log — Weather Dashboard (Task 1)
+# CHANGELOG — Weather Dashboard (Task 1, Functional Components)
 
-## 2026-12-08 — Choosing useReducer for SavedLocation[]
+## Timeline
+
+- **2026-12-08** — архитектура: `useReducer`, `useLocalStorage`, API-слой Open-Meteo, декомпозиция UI, подъём состояния в `App`.
+- **2026-12-09** — `ErrorBoundary` + `BuggyTrigger`, стратегия тестирования, unit/integration-тесты (Vitest + RTL).
+- **2026-12-10** — закрытие branch coverage в `weatherFormat.ts`, замена `Date.now()` на `useRef`-счётчик, фикс inline-комментариев под Oxlint.
+
+## Decision log
+
+### 2026-12-08 — Choosing useReducer for SavedLocation[]
 
 - **Did:** Defined the state management approach for the saved locations collection with per-item fetch statuses
 - **Options considered:** useState (array + setter) vs useReducer (state + dispatch) — criteria: mutation consistency, per-item FSM, test isolation, code size, debugging; reading: docs/hooks.md (Basic Hooks, Advanced Hooks)
 - **Decision & justification:** useReducer — each item has its own finite state machine, and I want to test state transitions independently from components
 - **Concepts explained:** differences in managing complex state with a per-item finite state machine
-- **TODO:** implement a reducer with add/remove/refetch/setStatus actions
+- **TODO (revised 2026-12-08):** ~~implement a reducer with add/remove/refetch/setStatus actions~~ → see next entry: merged `refetch` + `setStatus('loading')` into `refetchStart`
 - **Skills used:** /options, /log-decision
 
-## 2026-12-08 — Designing Reducer Actions and Initial Scaffolding
+### 2026-12-08 — Designing Reducer Actions and Initial Scaffolding
 
 - **Did:** Designed the action set for `savedLocationsReducer` (`add`, `remove`, `refetchStart`, `fetchSuccess`, `fetchError`) and fixed linter/formatter issues in the starter files
 - **Options considered:** flat `setStatus` + separate `refetch` vs semantic actions merging `refetchStart` with the `loading` transition — criteria: storing `weather`/`error` on status updates, avoiding an extra intermediate render before `useEffect`
@@ -19,7 +27,7 @@
 - **TODO:** implement the custom `useLocalStorage` hook (Decision point 2) and connect it to `useReducer`
 - **Skills used:** /log-decision
 
-## 2026-12-08 — Choosing a Custom useLocalStorage Hook for Persistence
+### 2026-12-08 — Choosing a Custom useLocalStorage Hook for Persistence
 
 - **Did:** Defined the persistence architecture for saved locations in `localStorage` and designed a generic `useLocalStorage<T>` hook
 - **Options considered:** inline `localStorage` read/write inside a component vs a reusable custom `useLocalStorage<T>` hook — criteria: reusability, encapsulation of serialization and error handling (`JSON.parse`, `QuotaExceededError`), isolated testing, compliance with Feature 5
@@ -28,7 +36,7 @@
 - **TODO:** implement `src/hooks/useLocalStorage.ts` and connect it with `savedLocationsReducer`
 - **Skills used:** /options, /log-decision
 
-## 2026-12-08 — Implementing useLocalStorage and Extracting the API Layer (Open-Meteo)
+### 2026-12-08 — Implementing useLocalStorage and Extracting the API Layer (Open-Meteo)
 
 - **Did:** Implemented the custom `useLocalStorage<T>` hook with functional updates and designed a dedicated `src/api/weatherApi.ts` module for geocoding and weather fetching
 - **Options considered:** network calls inside components via `useCallback` vs a dedicated API module with `AbortSignal` — criteria: reuse across search and list items, cancelling stale requests, clean components, and easy mocking in tests
@@ -37,7 +45,7 @@
 - **TODO:** write `src/api/weatherApi.ts`, split `SavedLocationsList` into a list and a `SavedLocationItem` card with `AbortController` in `useEffect`
 - **Skills used:** /log-decision
 
-## 2026-12-08 — Designing UI Composition and Lifting State to App
+### 2026-12-08 — Designing UI Composition and Lifting State to App
 
 - **Did:** Designed the UI decomposition into components (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `SavedLocationItem`) and established `App` as the single source of state
 - **Options considered:** local `useReducer` inside `SavedLocationsList` vs lifting `locations` (via `useLocalStorage` + `savedLocationsReducer`) to `App` — criteria: sharing data between the search result card and the saved locations list, isolating `useEffect` per item, Oxlint line limit (`max-lines-per-function`)
@@ -46,7 +54,7 @@
 - **TODO:** implement `SearchBar`, `WeatherCard`, extract `SavedLocationItem`, and wire them in `src/App.tsx`
 - **Skills used:** /log-decision
 
-## 2026-12-08 — Implementing UI Components and Assembling the Main Screen in App
+### 2026-12-08 — Implementing UI Components and Assembling the Main Screen in App
 
 - **Did:** Implemented `SearchBar`, `WeatherCard`, `SavedLocationItem`, refactored `SavedLocationsList` into a presentational list, and assembled the app in `src/App.tsx` using custom hooks `useSavedLocations` and `useWeatherSearch`
 - **Options considered:** a single `useEffect` over the whole locations array vs an isolated `useEffect` with `AbortController` inside `SavedLocationItem`, and setting loading state inside `useEffect` vs in the event handler — criteria: avoiding duplicate requests, complying with React 19 `set-state-in-effect` rule and Oxlint `max-lines-per-function` limit
@@ -55,7 +63,7 @@
 - **TODO:** implement `ErrorBoundary` (Feature 7) with a test error trigger button and write unit tests (Feature 8)
 - **Skills used:** /log-decision
 
-## 2026-12-09 — Implementing ErrorBoundary and Test Error Trigger
+### 2026-12-09 — Implementing ErrorBoundary and Test Error Trigger
 
 - **Did:** Implemented the class-based `ErrorBoundary` component with fallback UI and a reset button, along with `BuggyTrigger` to demonstrate catching render errors
 - **Options considered:** throwing an error directly inside `onClick` vs updating state to throw during the next render — criteria: how React Error Boundaries work (they only catch errors during rendering, lifecycle methods, and constructors of child components)
@@ -64,7 +72,7 @@
 - **TODO:** discuss and log the testing strategy (Decision Point 3) before writing unit tests (Feature 8)
 - **Skills used:** /log-decision
 
-## 2026-12-09 — Choosing Testing Strategy (Decision Point 3)
+### 2026-12-09 — Choosing Testing Strategy (Decision Point 3)
 
 - **Did:** Defined the testing strategy before writing unit and integration tests (Feature 8)
 - **Options considered:** testing implementation details (internal state, DOM tag structure, CSS classes) vs testing user-visible behavior and module contracts — criteria: resilience to refactoring, alignment with React Testing Library philosophy and Feature 8 requirements
@@ -73,7 +81,7 @@
 - **TODO:** write unit tests for `savedLocationsReducer`, `useLocalStorage`, `ErrorBoundary`, and components (`SearchBar`, `WeatherCard`, `SavedLocationsList`, `App`) targeting ≥80% statement coverage
 - **Skills used:** /options, /log-decision
 
-## 2026-12-09 — Implementing Unit and Integration Tests (Feature 8)
+### 2026-12-09 — Implementing Unit and Integration Tests (Feature 8)
 
 - **Did:** Wrote tests for `savedLocationsReducer`, `useLocalStorage`, `weatherApi`, and user workflows in `App` (searching in metric/imperial, saving, refetching, error handling, and `ErrorBoundary` recovery)
 - **Options considered:** real network calls vs mocking `globalThis.fetch` via `vi.spyOn` — criteria: deterministic test execution, testing error and empty response branches, meeting Feature 8 requirement (no real network in tests)
@@ -82,7 +90,16 @@
 - **TODO:** verify production build (`pnpm build`), deploy the application, and open a Pull Request into the `functional-components` branch
 - **Skills used:** /log-decision
 
-## 2026-12-10 — Replacing Date.now() id with useRef counter in useWeatherSearch
+### 2026-12-10 — Closing Branch Coverage in weatherFormat
+
+- **Did:** Added tests for `formatTemp` (metric + imperial, zero and negative values, `-40°C = -40°F`) and `getWeatherLabel` (known code, unknown-code fallback `Code N`, dynamic check over every `WEATHER_LABELS` entry)
+- **Options considered:** test only happy-path metric values vs cover both branches of the `units` ternary and the `??` fallback — criteria: meeting the `branches >= 50%` requirement, removing yellow spots in the HTML coverage report
+- **Decision & justification:** covered both branches of each ternary and `??`, plus boundary cases, so `weatherFormat.ts` reports 100% branch coverage; project branch coverage rose from 78.49% to 81.72%
+- **Concepts explained:** how the v8 provider counts ternaries, `if/else`, and `??` as separate branches; why `toFixed(1)` changes expected strings (`20.4°C`, `0.0°C`, `-40.0°F`)
+- **TODO:** none
+- **Skills used:** /log-decision
+
+### 2026-12-10 — Replacing Date.now() id with useRef counter in useWeatherSearch
 
 - **Did:** Switched `SearchQuery.id` generation from `Date.now()` to an incrementing `useRef` counter, ensuring effect re-runs even on rapid repeated searches with identical city
 - **Options considered:** `crypto.randomUUID()` (string, globally unique, needs secure context, harder to mock in tests) vs `useRef` counter (numeric, deterministic in tests, no type change, environment-agnostic) — criteria: collision risk, type churn, test determinism, environment support
