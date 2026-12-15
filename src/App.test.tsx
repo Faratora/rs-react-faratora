@@ -1,6 +1,6 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from './App';
 
@@ -64,6 +64,29 @@ describe('Character Catalog routing and pagination', () => {
 
     await user.click(screen.getByRole('link', { name: /close details/iu }));
     expect(screen.queryByRole('heading', { name: /character details/iu })).not.toBeInTheDocument();
+  });
+});
+
+function LocationSearch() {
+  const location = useLocation();
+  return <output data-testid="location-search">{location.search}</output>;
+}
+
+describe('Invalid URL handling', () => {
+  it('normalizes an invalid page param to page=1 while preserving search', async () => {
+    setupFetchMock();
+
+    render(
+      <MemoryRouter initialEntries={['/characters?page=abc&search=Rick']}>
+        <AppRoutes />
+        <LocationSearch />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText('Rick Sanchez')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId('location-search')).toHaveTextContent('?page=1&search=Rick');
+    });
   });
 });
 

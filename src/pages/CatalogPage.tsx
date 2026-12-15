@@ -5,8 +5,7 @@ import { useCharacters } from '../hooks/useCharacters';
 import type { Character } from '../types/character';
 
 function parsePage(raw: string | null): number {
-  const num = Number(raw);
-  return Number.isFinite(num) && num >= 1 ? Math.floor(num) : 1;
+  return raw !== null && /^[1-9]\d*$/u.test(raw) ? Number(raw) : 1;
 }
 
 const FALLBACK_AVATAR =
@@ -80,12 +79,12 @@ export function CatalogPage() {
   const search = searchParams.get('search') ?? '';
 
   useEffect(() => {
-    if (!searchParams.get('page')) {
+    if (searchParams.get('page') !== String(page)) {
       const next = new URLSearchParams(searchParams);
-      next.set('page', '1');
+      next.set('page', String(page));
       setSearchParams(next, { replace: true });
     }
-  }, [searchParams, setSearchParams]);
+  }, [page, searchParams, setSearchParams]);
 
   const { data, error, isLoading } = useCharacters(page, search);
 
