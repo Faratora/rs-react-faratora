@@ -16,9 +16,25 @@ export const WEATHER_LABELS: Record<number, string> = {
   71: 'Slight snow',
   73: 'Moderate snow',
   75: 'Heavy snow',
-  80: 'Rain showers',
+  80: 'Passing shower',
+  81: 'Slight rain',
+  82: 'Rain showers',
+  85: 'Light showers',
+  86: 'Snow showers',
   95: 'Thunderstorm',
+  96: 'Thunderstorm with hail',
+  99: 'Thunderstorm with hail',
 };
+
+export function weatherErrorMessage(err: unknown): string {
+  if (err instanceof Error && /failed to fetch/iu.test(err.message)) {
+    return 'Could not connect. Please check your internet connection.';
+  }
+  if (err instanceof Error) {
+    return err.message;
+  }
+  return 'Could not load weather. Please try again.';
+}
 
 export function formatTemp(tempC: number, units: Units): string {
   const value = units === 'metric' ? tempC : (tempC * 9) / 5 + 32;

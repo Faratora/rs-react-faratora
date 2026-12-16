@@ -70,7 +70,9 @@ describe('Weather Dashboard error handling', () => {
     expect(await screen.findByText(/city "nowhere" not found/iu)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /refetch/iu }));
-    expect(await screen.findByText(/failed to fetch weather/iu)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/could not connect. please check your internet connection./iu),
+    ).toBeInTheDocument();
   });
 
   it('catches render errors in ErrorBoundary and recovers on reset', async () => {

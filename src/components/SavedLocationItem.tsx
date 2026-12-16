@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { fetchWeather } from '../api/weatherApi';
 import type { SavedLocation, WeatherData } from '../types/weather';
-import { formatTemp, getWeatherLabel } from '../utils/weatherFormat';
+import { formatTemp, getWeatherLabel, weatherErrorMessage } from '../utils/weatherFormat';
 
 interface SavedLocationItemProps {
   location: SavedLocation;
@@ -46,7 +46,7 @@ export function SavedLocationItem({
       .then((weather) => onSuccess(location.id, weather))
       .catch((err: unknown) => {
         if (controller.signal.aborted) return;
-        onError(location.id, err instanceof Error ? err.message : 'Failed to fetch weather');
+        onError(location.id, weatherErrorMessage(err));
       });
 
     return () => controller.abort();
