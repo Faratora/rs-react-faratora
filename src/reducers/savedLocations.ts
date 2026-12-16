@@ -5,16 +5,12 @@ export type SavedAction =
   | { type: 'remove'; payload: { id: string } }
   | { type: 'refetchStart'; payload: { id: string } }
   | { type: 'refetchSuccess'; payload: { id: string; weather: WeatherData } }
-  | { type: 'refetchError'; payload: { id: string; error: string } }
-  | { type: 'init'; payload: SavedLocation[] };
+  | { type: 'refetchError'; payload: { id: string; error: string } };
 
 export type SavedState = SavedLocation[];
 
 export function savedLocationsReducer(state: SavedState, action: SavedAction): SavedState {
   switch (action.type) {
-    case 'init':
-      return action.payload;
-
     case 'add': {
       const exists = state.some((l) => l.id === action.payload.id);
       if (exists) return state;
@@ -46,5 +42,3 @@ export function savedLocationsReducer(state: SavedState, action: SavedAction): S
       return state;
   }
 }
-
-export const initialState: SavedState = [];

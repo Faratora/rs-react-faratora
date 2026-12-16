@@ -108,6 +108,15 @@
 - **TODO:** none
 - **Skills used:** /options, /log-decision
 
+### 2026-12-16 — useReducer decision vs actual usage
+
+- **Did:** Recorded that `useReducer` (the React hook) is not used directly in the code; instead `savedLocationsReducer` is invoked as a pure function inside `useLocalStorage`'s functional setter in `useSavedLocations.ts`. Also removed the unused `init` action and `initialState` export from the reducer. Removed the duplicate `CHANGELOG_RU.md` copy so `CHANGELOG.md` is the single append-only log.
+- **Options considered:** use the `useReducer` hook directly in `useSavedLocations` vs keep the reducer as a pure function called from `useLocalStorage`'s setter — criteria: persistence via `useLocalStorage` already owns state, hook would add an extra indirection, pure function is easier to unit-test in isolation
+- **Decision & justification:** keep `savedLocationsReducer` as a pure function called inside `useLocalStorage` setter — the decision log originally said `useReducer`, but the implementation uses `useLocalStorage` as the state owner with the reducer as a pure transition function; recording the change and reason
+- **Concepts explained:** reducer as pure transition function vs `useReducer` hook; functional updater pattern in `useLocalStorage`
+- **TODO:** none
+- **Skills used:** /log-decision
+
 ## AI assistant usage
 
 - **Tooling:** DeepSeek Chat.
