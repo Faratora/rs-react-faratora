@@ -1,20 +1,56 @@
-/**
- * Placeholder starting point.
- *
- * This is a coaching starter, not a finished app. Do NOT ask the AI to fill in
- * the whole Weather Dashboard here — read TASK.md, plan the approach with your
- * assistant, and build it in small, understood steps. Replace this component as
- * you go, and record each decision in CHANGELOG.md.
- */
+import { BuggyTrigger } from './components/BuggyTrigger';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { SavedLocationsList } from './components/SavedLocationsList';
+import { SearchBar } from './components/SearchBar';
+import { WeatherCard } from './components/WeatherCard';
+import { useSavedLocations } from './hooks/useSavedLocations';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
+
 export function App() {
+  const { query, search, startSearch } = useWeatherSearch();
+  const { locations, addLocation, removeLocation, refetchLocation, handleSuccess, handleError } =
+    useSavedLocations();
+
+  const currentId = search.location
+    ? `${search.location.latitude},${search.location.longitude}`
+    : '';
+  const isSaved = locations.some((item) => item.id === currentId);
+
+  const handleSave = () => {
+    if (!search.location || !search.weather || !query) return;
+    addLocation({
+      id: currentId,
+      name: search.location.name,
+      latitude: search.location.latitude,
+      longitude: search.location.longitude,
+      units: query.units,
+      weather: search.weather,
+    });
+  };
+
   return (
     <main>
-      <h1>Weather Dashboard — start here</h1>
-      <p>
-        Open <code>TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>CLAUDE.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
+      <h1>Weather Dashboard</h1>
+      <ErrorBoundary>
+        <SearchBar onSearch={startSearch} disabled={search.status === 'loading'} />
+        <WeatherCard
+          status={search.status}
+          location={search.location}
+          weather={search.weather}
+          units={query?.units ?? 'metric'}
+          error={search.error}
+          isSaved={isSaved}
+          onSave={handleSave}
+        />
+        <SavedLocationsList
+          locations={locations}
+          onRefetch={refetchLocation}
+          onRemove={removeLocation}
+          onSuccess={handleSuccess}
+          onError={handleError}
+        />
+        <BuggyTrigger />
+      </ErrorBoundary>
     </main>
   );
 }
