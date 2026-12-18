@@ -88,6 +88,25 @@ export function CatalogPage() {
 
   const { data, error, isLoading } = useCharacters(page, search);
 
+  useEffect(() => {
+    if (isLoading || !data || error) return;
+
+    const pages = data.info.pages;
+
+    if (pages > 0 && page > pages) {
+      const next = new URLSearchParams(searchParams);
+      next.set('page', String(pages));
+      setSearchParams(next, { replace: true });
+      return;
+    }
+
+    if (pages === 0 && !search.trim() && page > 1) {
+      const next = new URLSearchParams(searchParams);
+      next.set('page', '1');
+      setSearchParams(next, { replace: true });
+    }
+  }, [isLoading, data, error, page, search, searchParams, setSearchParams]);
+
   const handleSearch = (nextSearch: string) => {
     const next = new URLSearchParams();
     next.set('page', '1');
