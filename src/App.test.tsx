@@ -106,3 +106,60 @@ describe('About and 404 routes', () => {
     expect(screen.getByRole('heading', { name: /about character catalog/iu })).toBeInTheDocument();
   });
 });
+
+describe('Error handling', () => {
+  it('shows error when characters fetch fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+      Promise.resolve(new Response(null, { status: 500, statusText: 'Server Error' })),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/characters?page=1']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/failed to load characters/i)).toBeInTheDocument();
+  });
+
+  it('shows error when character detail fetch fails', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+      Promise.resolve(new Response(null, { status: 500, statusText: 'Server Error' })),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/characters/1?page=1']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/failed to load character/i)).toBeInTheDocument();
+  });
+
+  it('shows empty state when API returns 404 for characters', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(() =>
+      Promise.resolve(new Response(null, { status: 404, statusText: 'Not Found' })),
+    );
+
+    render(
+      <MemoryRouter initialEntries={['/characters?page=1']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByText(/no characters found/i)).toBeInTheDocument();
+  });
+
+  it('disables previous button on first page', async () => {
+    setupFetchMock();
+
+    render(
+      <MemoryRouter initialEntries={['/characters?page=1']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText('Rick Sanchez');
+    expect(screen.getByRole('button', { name: /previous/iu })).toBeDisabled();
+  });
+});
