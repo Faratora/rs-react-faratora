@@ -36,3 +36,12 @@
 - **Concepts explained:** verifying `localStorage` persistence across `page.reload()` and route transitions in Playwright, asserting root `data-theme` attribute changes (`toHaveAttribute`), and SPA fallback routing on static hosts
 - **TODO:** deploy `state-management_faratora` to Netlify and open a Pull Request into the `state-management` branch
 - **Skills used:** /log-decision
+
+## 2026-12-19 — Implementing Real Playwright E2E Specs and Full Verification
+
+- **Did:** Replaced `e2e/example.spec.ts` smoke test with `e2e/shop.spec.ts` covering four user journeys: add-to-cart, quantity change with total recalculation, cart persistence across route navigation and `page.reload()`, and light/dark theme toggle via `data-theme` on `<html>`; added `.github/workflows/playwright.yml` CI workflow; updated `.gitignore` for Playwright artifacts
+- **Options considered:** E2E structure — single role-based spec `e2e/shop.spec.ts` vs Page Object Model classes — criteria: avoiding unnecessary abstraction for 4 user journeys, deterministic API stubbing via `page.route()` (decision previously logged 2026-12-09)
+- **Decision & justification:** stubbed `**/products**` via `page.route()` so E2E tests run fast and deterministically against the built preview bundle without external FakeStore API dependencies; guarded `localStorage.clear()` with a `sessionStorage` flag so `page.reload()` does not wipe cart/theme mid-test
+- **Concepts explained:** verifying `localStorage` persistence across `page.reload()` and route transitions, asserting root `data-theme` attribute changes (`toHaveAttribute`), strict-mode locators (single-element targeting), and Playwright `addInitScript` for pre-load storage setup
+- **TODO:** deploy `state-management_faratora` to Netlify and open a Pull Request into the `state-management` branch
+- **Skills used:** /log-decision
