@@ -31,3 +31,9 @@ playwright-report
 test-results
 # Playwright MCP output (screenshots, traces)
 /.playwright-mcp
+
+# Playwright
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
