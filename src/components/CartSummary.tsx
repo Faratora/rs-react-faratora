@@ -1,4 +1,9 @@
-import { useShopStore } from '../store/useShopStore';
+import {
+  selectCartCount,
+  selectCartItems,
+  selectCartTotal,
+  useShopStore,
+} from '../store/useShopStore';
 import type { CartItem } from '../types/shop';
 
 function CartItemRow({ item }: { item: CartItem }) {
@@ -42,9 +47,9 @@ function CartItemRow({ item }: { item: CartItem }) {
 }
 
 export function CartSummary() {
-  const items = useShopStore((s) => s.items);
-  const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const items = useShopStore(selectCartItems);
+  const totalCount = useShopStore(selectCartCount);
+  const totalPrice = useShopStore(selectCartTotal);
 
   return (
     <aside aria-label="Shopping cart" className="cart-panel">

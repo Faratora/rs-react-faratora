@@ -16,6 +16,14 @@ export interface ShopState {
   clearCart: () => void;
 }
 
+export const selectCartItems = (state: ShopState): CartItem[] => state.items;
+
+export const selectCartCount = (state: ShopState): number =>
+  state.items.reduce((sum, item) => sum + item.quantity, 0);
+
+export const selectCartTotal = (state: ShopState): number =>
+  state.items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+
 export const useShopStore = create<ShopState>()(
   persist(
     (set, get) => ({
