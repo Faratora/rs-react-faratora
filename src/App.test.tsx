@@ -11,30 +11,39 @@ const mockProducts = [
   { id: 2, title: 'Wireless Mouse', price: 40, category: 'tech', image: 'img2.png' },
 ];
 
+const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
+
+function renderShop() {
+  return render(
+    <ThemeProvider>
+      <MemoryRouter initialEntries={['/']}>
+        <AppRoutes />
+      </MemoryRouter>
+    </ThemeProvider>,
+  );
+}
+
 beforeEach(() => {
   window.localStorage.clear();
   document.documentElement.dataset.theme = 'light';
   useShopStore.setState({ products: [], status: 'idle', items: [] });
-  vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue({
     ok: true,
     json: () => Promise.resolve(mockProducts),
   } as Response);
+  vi.stubGlobal('fetch', fetchMock);
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-describe('Mini-Shop integration', () => {
+describe('Mini-Shop cart and theme flows', () => {
   it('adds products to cart, updates quantities, persists across routes, and toggles theme', async () => {
     const user = userEvent.setup();
-    render(
-      <ThemeProvider>
-        <MemoryRouter initialEntries={['/']}>
-          <AppRoutes />
-        </MemoryRouter>
-      </ThemeProvider>,
-    );
+    renderShop();
 
     const addButtons = await screen.findAllByRole('button', { name: /add to cart/iu });
     await user.click(addButtons[0]);
@@ -52,5 +61,39 @@ describe('Mini-Shop integration', () => {
 
     await user.click(screen.getByRole('button', { name: /remove mechanical keyboard/iu }));
     expect(screen.getByText(/your cart is empty/iu)).toBeInTheDocument();
+  });
+
+  it('decreases quantity and removes the item when it reaches zero', async () => {
+    const user = userEvent.setup();
+    renderShop();
+
+    const addButtons = await screen.findAllByRole('button', { name: /add to cart/iu });
+    await user.click(addButtons[0]);
+    await user.click(screen.getByRole('button', { name: /decrease mechanical keyboard/iu }));
+
+    expect(screen.getByRole('heading', { name: /cart \(0\)/iu })).toBeInTheDocument();
+    expect(screen.getByText(/your cart is empty/iu)).toBeInTheDocument();
+  });
+});
+
+describe('Mini-Shop product loading', () => {
+  it('shows the fallback catalog with an alert and retries loading products', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('Network down')).mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve(mockProducts),
+    } as Response);
+
+    const user = userEvent.setup();
+    renderShop();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/showing the local catalog/iu);
+    expect(
+      screen.getByRole('heading', { name: 'Wireless Mechanical Keyboard' }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+
+    expect(await screen.findByRole('heading', { name: 'Mechanical Keyboard' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
