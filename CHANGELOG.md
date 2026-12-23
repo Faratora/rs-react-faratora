@@ -1,5 +1,3 @@
-# Decision log — Mini-shop (Task 3)
-
 # Decision log — Mini-Shop (Task 3)
 
 ## 2026-12-09 — Choosing Zustand Store, Store Shape, Context vs Store Split, and E2E Strategy
@@ -45,3 +43,21 @@
 - **Concepts explained:** verifying `localStorage` persistence across `page.reload()` and route transitions, asserting root `data-theme` attribute changes (`toHaveAttribute`), strict-mode locators (single-element targeting), and Playwright `addInitScript` for pre-load storage setup
 - **TODO:** deploy `state-management_faratora` to Netlify and open a Pull Request into the `state-management` branch
 - **Skills used:** /log-decision
+
+## 2026-12-23 — Review Fixes: Memoized Theme Value, Cart Selectors, Error State, Stronger Tests
+
+- **Did:** Addressed findings from a full task review: memoized the `ThemeContext` value (`useMemo` + `useCallback`), extracted derived cart selectors (`selectCartItems`, `selectCartCount`, `selectCartTotal`) and used them in `CartSummary`, changed the products API error path to `status: 'failed'` with a visible fallback alert and `Retry` button, expanded unit/integration tests (9 tests in `useShopStore.test.ts`, 4 in `ThemeContext.test.tsx`, 3 in `App.test.tsx` — 16 total), moved shared `ThemeContext` test hooks to the file root, scoped `role="alert"` to the error message only so the `Retry` button is not announced as part of the alert, added an E2E scenario for the API error + retry flow, strengthened Playwright assertions (exact cart counts, totals, stored cart payload, persisted theme) and removed the redundant `playwright.yml` workflow (the `ci.yml` `e2e` job already covers it)
+- **Options considered:**
+  - API failure UX: keep silent fallback to the local catalog vs show an alert with a `Retry` action while still rendering the fallback catalog — criteria: mentor edge-case checklist mentions product loading **and error** states, so the failure should be visible and recoverable
+  - Derived cart state: compute totals inline in `CartSummary` vs export pure selectors from the store — criteria: selectors are testable in isolation, reusable, and demonstrate selector-based subscriptions
+  - `ThemeContext` value: inline object literal vs `useMemo` + `useCallback` — criteria: stable context value avoids unnecessary consumer re-renders and is a required mentor-review talking point
+- **Decision & justification:** я оставил фолбэк-каталог, но сделал ошибку API видимой: статус `failed`, сообщение и кнопка `Retry`, чтобы пользователь понимал, что товары локальные, и мог повторить запрос. Счётчик и сумму корзины вынес в чистые селекторы и читаю их через `useShopStore(selector)` — так их можно тестировать отдельно и не дублировать расчёты в компоненте. Значение `ThemeContext` обернул в `useMemo`, а `toggleTheme` — в `useCallback`: объект контекста меняется только вместе с темой, поэтому лишних перерисовок потребителей нет
+- **Concepts explained:** derived state via selectors, Context value memoization, Zustand `persist` partialize/rehydration behavior on corrupted JSON, concurrent-call guard in async store actions, and role-based Playwright assertions with user-visible outcomes
+- **TODO:** commit and push `state-management_faratora`, deploy the app to Netlify (with SPA redirects), and open a Pull Request into `state-management` with the standard template description and live link
+- **Skills used:** /review, /e2e-review
+
+## AI-assistant usage
+
+- AI (OpenCode) was used for a code review against the Task 3 spec and mentor checklist, then to prepare the follow-up refactoring and test updates listed in the 2026-12-23 entry.
+- Architectural decisions (Zustand, store shape, Context-vs-store split, E2E scope) and their justifications are recorded in the earlier entries by the student.
+- No API keys, credentials, tokens, or personal/sensitive data were shared with the AI assistant.
