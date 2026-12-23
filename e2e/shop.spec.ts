@@ -29,87 +29,111 @@ test.beforeEach(async ({ page }) => {
 
 test('adds a product to the cart', async ({ page }) => {
   await page.goto('/');
+  const cart = page.getByRole('complementary', { name: 'Shopping cart' });
 
-  await expect(page.getByText('Test Product A')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Test Product A' })).toBeVisible();
+  await expect(cart.getByRole('heading', { name: 'Cart (0)' })).toBeVisible();
 
-  await page
-    .getByRole('button', { name: /add to cart/iu })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
 
-  // Заголовок корзины "Cart (1)"
-  await expect(page.getByRole('heading', { name: /cart \(\d+\)/iu })).toBeVisible();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
+  await expect(cart.getByText('Test Product A')).toBeVisible();
+  await expect(cart.getByText('Total: $10.00')).toBeVisible();
 });
 
 test('changes item quantity and recalculates total', async ({ page }) => {
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /add to cart/iu })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { name: /cart \(\d+\)/iu })).toBeVisible();
+  const cart = page.getByRole('complementary', { name: 'Shopping cart' });
 
-  // Увеличиваем количество
-  await page
-    .getByRole('button', { name: /increase/iu })
-    .first()
-    .click();
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
+  await expect(cart.getByText('Total: $10.00')).toBeVisible();
 
-  // Итог: 10 * 2 = 20 — формат зависит от твоей валюты, подстроим при необходимости
-  await expect(page.locator('.cart-total')).toHaveText('Total: $20.00');
+  await cart.getByRole('button', { name: 'Increase Test Product A' }).click();
+  await expect(cart.getByRole('heading', { name: 'Cart (2)' })).toBeVisible();
+  await expect(cart.getByText('Total: $20.00')).toBeVisible();
 
-  // Уменьшаем обратно
-  await page
-    .getByRole('button', { name: /decrease/iu })
-    .first()
-    .click();
-  await expect(page.locator('.cart-total')).toHaveText('Total: $10.00');
+  await cart.getByRole('button', { name: 'Decrease Test Product A' }).click();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
+  await expect(cart.getByText('Total: $10.00')).toBeVisible();
 });
 
 test('cart persists across navigation and reload', async ({ page }) => {
   await page.goto('/');
-  await page
-    .getByRole('button', { name: /add to cart/iu })
-    .first()
-    .click();
-  await expect(page.getByRole('heading', { name: /cart \(\d+\)/iu })).toBeVisible();
+  const cart = page.getByRole('complementary', { name: 'Shopping cart' });
 
-  // Навигация на /about — корзина на месте
-  await page.getByRole('link', { name: /about/iu }).click();
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'About' }).click();
   await expect(page).toHaveURL(/\/about$/u);
-  await expect(page.getByRole('heading', { name: /cart \(\d+\)/iu })).toBeVisible();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
+  await expect(cart.getByText('Test Product A')).toBeVisible();
 
-  // Возврат на главную
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: /cart \(\d+\)/iu })).toBeVisible();
+  await page.getByRole('link', { name: 'Back to products' }).click();
+  await expect(page.getByRole('heading', { name: 'Test Product A' })).toBeVisible();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
 
-  // Перезагрузка — восстановление из localStorage
   await page.reload();
-  await expect(page.getByRole('heading', { name: /cart \(\d+\)/iu })).toBeVisible();
+  await expect(cart.getByRole('heading', { name: 'Cart (1)' })).toBeVisible();
+  await expect(cart.getByText('Test Product A')).toBeVisible();
+  await expect(cart.getByText('Total: $10.00')).toBeVisible();
 
-  // Проверяем, что данные реально в localStorage под правильным ключом
   const stored = await page.evaluate((key) => window.localStorage.getItem(key), CART_STORAGE_KEY);
   expect(stored).not.toBeNull();
+
+  const parsed = JSON.parse(stored ?? '{}') as {
+    state?: { items?: Array<{ product: { id: number }; quantity: number }> };
+  };
+  expect(parsed.state?.items).toHaveLength(1);
+  expect(parsed.state?.items?.[0]?.product.id).toBe(1);
+  expect(parsed.state?.items?.[0]?.quantity).toBe(1);
 });
 
-test('toggles theme and sets data-theme on <html>', async ({ page }) => {
+test('shows fallback catalog on API error and recovers after retry', async ({ page }) => {
+  let shouldFail = true;
+  await page.unroute('**/products**');
+  await page.route('**/products**', (route) =>
+    shouldFail
+      ? route.fulfill({ status: 500, contentType: 'application/json', body: '{}' })
+      : route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify(PRODUCTS),
+        }),
+  );
+
+  await page.goto('/');
+
+  await expect(page.getByRole('alert')).toHaveText(
+    'Could not reach the products API. Showing the local catalog instead.',
+  );
+  await expect(page.getByRole('heading', { name: 'Wireless Mechanical Keyboard' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+
+  shouldFail = false;
+  await page.getByRole('button', { name: 'Retry' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Test Product A' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('toggles theme and persists it across reload', async ({ page }) => {
   await page.goto('/');
   const html = page.locator('html');
+  const toggle = page.getByRole('button', { name: 'Toggle theme' });
 
-  // Ждём, пока ThemeContext применит тему через useEffect
-  await page.waitForLoadState('networkidle');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(toggle).toHaveText('Dark mode');
 
-  const initial = await html.getAttribute('data-theme');
-  expect(['light', 'dark', null]).toContain(initial);
+  await toggle.click();
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveText('Light mode');
 
-  await page.getByRole('button', { name: /toggle theme/iu }).click();
-
-  // toHaveAttribute сам ретраит, пока useEffect не отработает
-  const after = initial === 'dark' ? 'light' : 'dark';
-  await expect(html).toHaveAttribute('data-theme', after);
-
-  // Перезагрузка — тема сохранилась
   await page.reload();
-  await page.waitForLoadState('networkidle');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', after);
+  await expect(html).toHaveAttribute('data-theme', 'dark');
+  await expect(toggle).toHaveText('Light mode');
+
+  await toggle.click();
+  await expect(html).toHaveAttribute('data-theme', 'light');
 });
