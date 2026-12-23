@@ -40,7 +40,7 @@ export const useShopStore = create<ShopState>()(
           const data = (await response.json()) as Product[];
           set({ products: data.length > 0 ? data : FALLBACK_PRODUCTS, status: 'succeeded' });
         } catch {
-          set({ products: FALLBACK_PRODUCTS, status: 'succeeded' });
+          set({ products: FALLBACK_PRODUCTS, status: 'failed' });
         }
       },
 

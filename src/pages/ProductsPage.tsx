@@ -33,6 +33,14 @@ export function ProductsPage() {
     <section aria-label="Products catalog">
       <h1>Products</h1>
       {status === 'loading' && <output>Loading products...</output>}
+      {status === 'failed' && (
+        <div className="load-error">
+          <p role="alert">Could not reach the products API. Showing the local catalog instead.</p>
+          <button type="button" onClick={() => void loadProducts()}>
+            Retry
+          </button>
+        </div>
+      )}
       <ul className="product-grid">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
