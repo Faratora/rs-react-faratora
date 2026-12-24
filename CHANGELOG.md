@@ -53,7 +53,7 @@
   - `ThemeContext` value: inline object literal vs `useMemo` + `useCallback` — criteria: stable context value avoids unnecessary consumer re-renders and is a required mentor-review talking point
 - **Decision & justification:** я оставил фолбэк-каталог, но сделал ошибку API видимой: статус `failed`, сообщение и кнопка `Retry`, чтобы пользователь понимал, что товары локальные, и мог повторить запрос. Счётчик и сумму корзины вынес в чистые селекторы и читаю их через `useShopStore(selector)` — так их можно тестировать отдельно и не дублировать расчёты в компоненте. Значение `ThemeContext` обернул в `useMemo`, а `toggleTheme` — в `useCallback`: объект контекста меняется только вместе с темой, поэтому лишних перерисовок потребителей нет
 - **Concepts explained:** derived state via selectors, Context value memoization, Zustand `persist` partialize/rehydration behavior on corrupted JSON, concurrent-call guard in async store actions, and role-based Playwright assertions with user-visible outcomes
-- **TODO:** commit and push `state-management_faratora`, deploy the app to Netlify (with SPA redirects), and open a Pull Request into `state-management` with the standard template description and live link
+- **TODO:** — completed: `state-management_faratora` committed and pushed, deployed to Netlify (SPA redirects in place), Pull Request opened into `state-management` with live link
 - **Skills used:** /review, /e2e-review
 
 ## AI-assistant usage
